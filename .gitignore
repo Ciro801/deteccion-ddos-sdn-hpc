@@ -1,0 +1,35 @@
+# === Datos (no se versionan: 34 GB; se descargan de CIC-DDoS2019) ===
+datasets/
+e1/ataque_real.pcap
+
+# === Salidas y artefactos generados (reproducibles con el código) ===
+pipeline/trabajo/
+paso2/salidas/
+paso2/modelos/
+paso5/salidas/*.jsonl
+paso5/salidas/*-fallido.log
+paso5/salidas/*-abortado.log
+paso5/salidas/*-bug.log
+paso5/salidas/humo.log
+paso5/config-pre-barrido.yaml
+e1/salidas/
+**/ventanas_out/
+
+# Se conservan (evidencia del Cap V): resumen.csv y la bitácora del barrido final
+!paso5/salidas/resumen.csv
+
+# === Herramientas vendorizadas / compiladas ===
+# CICFlowMeter se clona aparte; aquí solo va el parche (cicflowmeter-parche/)
+CICFlowMeter/
+herramientas/
+
+# === Python ===
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# === Editor / SO ===
+.vscode/
+.DS_Store
+*.swp

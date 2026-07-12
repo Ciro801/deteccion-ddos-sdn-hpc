@@ -1,0 +1,96 @@
+
+== seq (workers=1 shards=1 backend=-)
+   rep0 (descartada): 136.569s  cpu=49.0%  rss=6782.9MB
+   rep1: 142.498s  cpu=48.1%  rss=6798.0MB
+   rep2: 141.874s  cpu=48.8%  rss=6775.1MB
+   rep3: 137.087s  cpu=47.0%  rss=6784.2MB
+   rep4: 136.474s  cpu=47.2%  rss=6779.9MB
+   rep5: 128.567s  cpu=44.6%  rss=6788.3MB
+
+== par_w1_s1 (workers=1 shards=1 backend=multiprocessing)
+   rep0 (descartada): 141.359s  cpu=42.6%  rss=6983.8MB
+
+== seq: ya completo (6 corridas) — se omite
+
+== par_w1_s1 (workers=1 shards=1 backend=multiprocessing)
+   rep0 (descartada): 146.394s  cpu=46.8%  rss=7013.3MB
+   rep1: 149.031s  cpu=46.1%  rss=7011.2MB
+   rep2: 144.931s  cpu=44.8%  rss=7010.7MB
+   rep3: 139.163s  cpu=43.2%  rss=7008.1MB
+   rep4: 135.526s  cpu=41.7%  rss=7005.4MB
+   rep5: 149.849s  cpu=45.7%  rss=7007.6MB
+   equivalencia vs seq: OK (dentro de tolerancia)
+
+== par_w1_s4 (workers=1 shards=4 backend=multiprocessing)
+   rep0 (descartada): 123.646s  cpu=33.9%  rss=4188.5MB
+   rep1: 109.734s  cpu=30.4%  rss=4846.3MB
+   rep2: 109.068s  cpu=30.0%  rss=4865.5MB
+   rep3: 108.797s  cpu=30.4%  rss=4838.1MB
+   rep4: 109.803s  cpu=30.1%  rss=4895.2MB
+   rep5: 108.867s  cpu=30.6%  rss=4909.5MB
+   equivalencia vs seq: 1 flujos difieren (dentro de tolerancia)
+
+== par_w2_s2 (workers=2 shards=2 backend=multiprocessing)
+   rep0 (descartada): 90.296s  cpu=53.0%  rss=10772.7MB
+   rep1: 102.578s  cpu=57.2%  rss=11604.6MB
+   rep2: 100.947s  cpu=55.1%  rss=11381.0MB
+   rep3: 129.969s  cpu=65.5%  rss=11492.2MB
+   rep4: 96.8s  cpu=54.2%  rss=11463.4MB
+   rep5: 109.306s  cpu=56.8%  rss=11207.0MB
+   equivalencia vs seq: 1 flujos difieren (dentro de tolerancia)
+
+== par_w2_s8 (workers=2 shards=8 backend=multiprocessing)
+   rep0 (descartada): 80.368s  cpu=46.2%  rss=6056.9MB
+   rep1: 91.919s  cpu=46.3%  rss=5040.0MB
+   rep2: 90.728s  cpu=46.8%  rss=5697.8MB
+   rep3: 79.213s  cpu=46.4%  rss=6486.9MB
+   rep4: 93.62s  cpu=46.8%  rss=5500.7MB
+   rep5: 81.174s  cpu=46.4%  rss=6069.6MB
+   equivalencia vs seq: 1 flujos difieren (dentro de tolerancia)
+
+== par_w4_s4 (workers=4 shards=4 backend=multiprocessing)
+   rep0 (descartada): 113.08s  cpu=74.6%  rss=12448.7MB
+   rep1: 105.092s  cpu=72.0%  rss=12947.8MB
+   rep2: 89.847s  cpu=69.9%  rss=12956.2MB
+   rep3: 88.432s  cpu=71.2%  rss=13481.5MB
+   rep4: 95.96s  cpu=71.2%  rss=14119.2MB
+   rep5: 77.848s  cpu=65.7%  rss=12847.4MB
+   equivalencia vs seq: 1 flujos difieren (dentro de tolerancia)
+
+== par_w4_s16 (workers=4 shards=16 backend=multiprocessing)
+   rep0 (descartada): 88.724s  cpu=70.0%  rss=6318.1MB
+   rep1: 76.839s  cpu=68.4%  rss=5759.9MB
+   rep2: 84.309s  cpu=66.7%  rss=6609.0MB
+   rep3: 83.185s  cpu=67.1%  rss=6035.3MB
+   rep4: 83.812s  cpu=65.3%  rss=6880.9MB
+   rep5: 82.93s  cpu=66.8%  rss=6195.1MB
+   equivalencia vs seq: 5 flujos difieren (dentro de tolerancia)
+
+== par_w8_s8 (workers=8 shards=8 backend=multiprocessing)
+   rep0 (descartada): 90.528s  cpu=79.8%  rss=13776.2MB
+   rep1: 106.952s  cpu=75.0%  rss=13963.6MB
+   rep2: 84.878s  cpu=75.6%  rss=15144.8MB
+   rep3: 87.115s  cpu=77.6%  rss=15230.2MB
+   rep4: 84.479s  cpu=74.4%  rss=15134.0MB
+   rep5: 97.048s  cpu=78.9%  rss=15216.3MB
+   equivalencia vs seq: 1 flujos difieren (dentro de tolerancia)
+
+== par_w8_s32 (workers=8 shards=32 backend=multiprocessing)
+   rep0 (descartada): 101.463s  cpu=79.5%  rss=8161.6MB
+   rep1: 99.28s  cpu=81.7%  rss=8701.4MB
+   rep2: 99.368s  cpu=82.3%  rss=9281.6MB
+   rep3: 98.748s  cpu=81.7%  rss=8386.8MB
+   rep4: 99.564s  cpu=82.1%  rss=8901.7MB
+   rep5: 98.1s  cpu=82.3%  rss=8530.9MB
+   equivalencia vs seq: 5 flujos difieren (dentro de tolerancia)
+
+== par_w4_s16_joblib (workers=4 shards=16 backend=joblib)
+   rep0 (descartada): 77.936s  cpu=68.6%  rss=6717.5MB
+   rep1: 84.206s  cpu=66.8%  rss=6361.8MB
+   rep2: 84.646s  cpu=66.0%  rss=6393.3MB
+   rep3: 82.845s  cpu=67.1%  rss=6005.5MB
+   rep4: 77.86s  cpu=68.7%  rss=6300.8MB
+   rep5: 86.761s  cpu=68.5%  rss=6252.8MB
+   equivalencia vs seq: 5 flujos difieren (dentro de tolerancia)
+
+mediciones -> /home/luxfoo/Documentos/semestre_10/seminario II/proyecto/paso5/salidas/mediciones.jsonl

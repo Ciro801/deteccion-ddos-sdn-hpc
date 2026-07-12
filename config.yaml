@@ -1,0 +1,78 @@
+semilla: 42
+rutas:
+  datasets: datasets
+  csv_entrenamiento: datasets/CSV-01-12/01-12
+  csv_prueba: datasets/CSV-03-11/03-11
+  salidas: paso2/salidas
+  modelos: paso2/modelos
+preprocesamiento:
+  columnas_fuga:
+  - 'Unnamed: 0'
+  - Flow ID
+  - Source IP
+  - Source Port
+  - Destination IP
+  - Destination Port
+  - Timestamp
+  - SimillarHTTP
+  - Inbound
+  columnas_divergentes:
+  - Subflow Fwd Packets
+  - Subflow Fwd Bytes
+  - Init_Win_bytes_forward
+  - Init_Win_bytes_backward
+  - Fwd Header Length
+  - Fwd Header Length.1
+  - min_seg_size_forward
+  columna_etiqueta: Label
+  etiqueta_benigna: BENIGN
+  tam_chunk: 250000
+  max_por_clase_ataque_train: 12000
+  max_por_clase_ataque_test: 20000
+pipeline:
+  n_workers: 4
+  n_shards: 16
+  backend: joblib
+  hilos_blas: 1
+  modelo: paso2/modelos/mlp_robusto.joblib
+  features: paso2/salidas/features_robustas.json
+  cicflowmeter:
+    dir: CICFlowMeter
+    java: /usr/lib/jvm/java-17-openjdk/bin/java
+    jvm_args:
+    - -Xmx6g
+    - -Duser.language=en
+    - -Duser.country=US
+    - -Duser.timezone=America/Halifax
+  dir_trabajo: pipeline/trabajo
+  sharding: flujo
+  lote_inferencia: 8192
+entrenamiento:
+  tarea: binaria
+  n_jobs: -1
+  svm_max_train: 60000
+  modelos:
+    random_forest:
+      n_estimators: 100
+      max_depth: null
+      class_weight: balanced
+    xgboost:
+      n_estimators: 200
+      max_depth: 8
+      tree_method: hist
+      eval_metric: logloss
+    svm:
+      kernel: rbf
+      C: 1.0
+      gamma: scale
+      cache_size: 1000
+      class_weight: balanced
+    mlp:
+      hidden_layer_sizes:
+      - 128
+      - 64
+      - 32
+      activation: relu
+      max_iter: 60
+      early_stopping: true
+      batch_size: 512

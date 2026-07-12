@@ -1,0 +1,112 @@
+diff --git a/src/main/java/cic/cs/unb/ca/jnetpcap/FlowGenerator.java b/src/main/java/cic/cs/unb/ca/jnetpcap/FlowGenerator.java
+index 6f54697..59bc1f3 100644
+--- a/src/main/java/cic/cs/unb/ca/jnetpcap/FlowGenerator.java
++++ b/src/main/java/cic/cs/unb/ca/jnetpcap/FlowGenerator.java
+@@ -11,6 +11,9 @@ import java.io.FileOutputStream;
+ import java.io.IOException;
+ import java.util.ArrayList;
+ import java.util.HashMap;
++import java.util.LinkedHashMap;
++import java.util.Iterator;
++import java.util.Map;
+ import java.util.Set;
+ 
+ import static cic.cs.unb.ca.jnetpcap.Utils.LINE_SEP;
+@@ -41,8 +44,27 @@ public class FlowGenerator {
+ 
+ 	//40/86
+ 	private FlowGenListener mListener;
+-	private HashMap<String,BasicFlow> currentFlows;
++	private LinkedHashMap<String,BasicFlow> currentFlows;
+ 	private HashMap<Integer,BasicFlow> finishedFlows;
++
++	// --- Parche UNSAAC 2026: expulsión de flujos vencidos (memoria acotada) ---
++	// CICFlowMeter solo cierra un flujo por timeout cuando le llega OTRO paquete
++	// de la misma 5-tupla; con tráfico DDoS (millones de flujos UDP cortos que
++	// nunca reciben más paquetes) currentFlows crece sin cota y agota el heap.
++	//
++	// Solución EXACTA (salida bit-idéntica): como el PCAP está ordenado por
++	// tiempo, un flujo cuyo (inicio + flowTimeOut) < timestamp_actual ya no puede
++	// recibir más paquetes dentro de su ventana — el siguiente paquete de esa
++	// 5-tupla, de existir, abriría un flujo nuevo igual que en el código original.
++	// Por tanto se puede expulsar ese flujo AHORA con contenido idéntico al que
++	// tendría en el volcado final. Como los flujos se crean en orden de inicio
++	// (timestamps monótonos), un LinkedHashMap los mantiene ordenados y basta
++	// expulsar el prefijo vencido en O(1) amortizado por paquete. La decisión
++	// depende solo de timestamps (no del conteo de paquetes de la instancia),
++	// así que es invariante al sharding: secuencial y paralelo expulsan cada
++	// flujo en el mismo instante lógico. La dirección de una 5-tupla recreada se
++	// preserva en direccionPrevia (como hace la rama de timeout con flow.getSrc()).
++	private HashMap<String,Object[]> direccionPrevia = new HashMap<>();
+ 	private HashMap<String,ArrayList> IPAddresses;
+ 
+ 	private boolean bidirectional;
+@@ -59,7 +81,7 @@ public class FlowGenerator {
+ 	}		
+ 	
+ 	private void init(){
+-		currentFlows = new HashMap<>();
++		currentFlows = new LinkedHashMap<>();
+ 		finishedFlows = new HashMap<>();
+ 		IPAddresses = new HashMap<>();
+ 		finishedFlowCount = 0;		
+@@ -73,9 +95,11 @@ public class FlowGenerator {
+         if(packet == null) {
+             return;
+         }
+-        
++
+     	BasicFlow   flow;
+     	long        currentTimestamp = packet.getTimeStamp();
++
++    	expulsarFlujosVencidos(currentTimestamp);
+ 		    String id;
+ 
+     	if(this.currentFlows.containsKey(packet.fwdFlowId())||this.currentFlows.containsKey(packet.bwdFlowId())){
+@@ -222,10 +246,45 @@ public class FlowGenerator {
+     			}
+     		}
+     	}else{
+-			currentFlows.put(packet.fwdFlowId(), new BasicFlow(bidirectional,packet, this.flowActivityTimeOut));
++			Object[] d = direccionPrevia.get(packet.fwdFlowId());
++			if (d == null) d = direccionPrevia.get(packet.bwdFlowId());
++			if (d != null) {
++				// 5-tupla ya vista y barrida: heredar dirección original,
++				// igual que la rama de timeout del código original
++				currentFlows.put(packet.fwdFlowId(), new BasicFlow(bidirectional, packet,
++						(byte[]) d[0], (byte[]) d[1], (Integer) d[2], (Integer) d[3],
++						this.flowActivityTimeOut));
++			} else {
++				currentFlows.put(packet.fwdFlowId(), new BasicFlow(bidirectional,packet, this.flowActivityTimeOut));
++			}
+     	}
+     }
+ 
++	// Expulsa el prefijo de flujos cuyo (inicio + flowTimeOut) < ts. Como
++	// currentFlows es un LinkedHashMap y los flujos se insertan en orden de
++	// inicio (timestamps monótonos del PCAP), los vencidos están al frente y se
++	// puede cortar en cuanto uno no venza. O(1) amortizado por paquete.
++	private void expulsarFlujosVencidos(long ts) {
++		Iterator<Map.Entry<String,BasicFlow>> it = currentFlows.entrySet().iterator();
++		while (it.hasNext()) {
++			Map.Entry<String,BasicFlow> e = it.next();
++			BasicFlow f = e.getValue();
++			if ((ts - f.getFlowStartTime()) <= flowTimeOut) {
++				break;  // el resto es más reciente: nada más que expulsar
++			}
++			if (f.packetCount() > 1) {
++				if (mListener != null) {
++					mListener.onFlowGenerated(f);
++				} else {
++					finishedFlows.put(getFlowCount(), f);
++				}
++			}
++			direccionPrevia.put(e.getKey(), new Object[]{
++					f.getSrc(), f.getDst(), f.getSrcPort(), f.getDstPort()});
++			it.remove();
++		}
++	}
++
+     /*public void dumpFlowBasedFeatures(String path, String filename,String header){
+     	BasicFlow   flow;
+     	try {
